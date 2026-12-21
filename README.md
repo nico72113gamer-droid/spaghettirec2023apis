@@ -15,7 +15,7 @@ The existing `functions/api/[[path]].js` route continues to serve the original `
 
 ## RecNet name server
 
-The Cloudflare Pages Functions route `functions/2/index.js` implements the service-discovery endpoint at `GET /2/` (and `/2`). It returns a JSON service map for the 2023 client, pointing the main API and Accounts services to this deployment's `/api/` path and Auth to the deployment root. Configure the BepInEx RecNet NameServer Host to the deployed Pages origin so the plugin's `/2/` request reaches this route. The root `/` remains the API Lab website. This is a starter service map; services not implemented by this project are not made functional just by being listed.
+The Cloudflare Pages Functions routes `functions/2/index.js` and `functions/index.js` implement service discovery at `GET /2/` (and `/2`) and at the root for non-HTML requests. Normal browser navigation to `/` still serves the API Lab website. The JSON service map points the main API and Accounts services to this deployment's `/api/` path and Auth to the deployment root. Configure the BepInEx RecNet NameServer Host to the deployed Pages origin. This is a starter service map; services not implemented by this project are not made functional just by being listed.
 
 ## API endpoints
 
