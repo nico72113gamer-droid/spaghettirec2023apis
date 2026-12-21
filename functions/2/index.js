@@ -5,10 +5,11 @@ export async function onRequestGet({request}) {
   // RecNet service discovery: every service is hosted by this Pages deployment.
   // Individual service paths are routed by the existing Pages Functions.
   const base=origin+"/";
+  const api=origin+"/api/";
   return json({
     RecNetStatus:"",
     Auth:base,
-    API:base,
+    API:api,
     WWW:base,
     Notifications:base,
     Images:base,
@@ -18,7 +19,7 @@ export async function onRequestGet({request}) {
     Storage:base,
     Chat:base,
     Leaderboard:base,
-    Accounts:base,
+    Accounts:api,
     Link:base,
     RoomComments:base,
     Clubs:base,
