@@ -13,6 +13,10 @@ Cloudflare Pages Functions API with D1 persistence, plus an independent Rec.net-
 
 The existing `functions/api/[[path]].js` route continues to serve the original `/api/v1/*` endpoints and the added `/api/*` compatibility endpoints. The separate `functions/connect/token.js` file is required because `/connect/token` is outside the `/api/` path. Keep both files in the deployment.
 
+## RecNet name server
+
+The Cloudflare Pages Functions route `functions/2/index.js` implements the service-discovery endpoint at `GET /2/` (and `/2`). It returns a JSON service map for the 2023 client, pointing the main API and Accounts services to this deployment's `/api/` path and Auth to the deployment root. Configure the BepInEx RecNet NameServer Host to the deployed Pages origin so the plugin's `/2/` request reaches this route. The root `/` remains the API Lab website. This is a starter service map; services not implemented by this project are not made functional just by being listed.
+
 ## API endpoints
 
 ### Existing community API (preserved)
