@@ -10,7 +10,7 @@ async function route(req,env){if(req.method==="OPTIONS")return new Response(null
 const u=new URL(req.url),p=u.pathname.replace(/\/+$/,"")||"/",m=req.method;
 if(p==="/api/v1/status"&&m==="GET")return json({name:"Spaghetti Rec API",status:"online",version:"1.0.0",storage:env.DB?"D1":"not_configured",timestamp:now()});
 if(p==="/api/v1/catalog"&&m==="GET")return json({routes:["/api/v1/auth/register","/api/v1/auth/login","/api/v1/auth/logout","/api/v1/me","/api/v1/players","/api/v1/rooms","/api/v1/friends","/api/v1/poll","/api/v1/challenges","/api/v1/store","/api/v1/stats"]});
-if(p==="/api/versioncheck/v4"&&m==="GET")return json({version:"2023.0.0",latestVersion:"2023.0.0",isUpdateRequired:false,updateRequired:false,minimumVersion:"2023.0.0",message:"Spaghetti Rec 2023 API"});
+if(p==="/api/versioncheck/v4"&&(m==="GET"||m==="POST"))return json({version:"2023.0.0",latestVersion:"2023.0.0",isUpdateRequired:false,updateRequired:false,minimumVersion:"2023.0.0",message:"Spaghetti Rec 2023 API"});
 if(p==="/api/config/v2"&&m==="GET")return json({config:{environment:"production",apiBaseUrl:new URL(req.url).origin,accountApiUrl:new URL(req.url).origin,contentApiUrl:new URL(req.url).origin,features:{accounts:true,avatars:true,equipment:true},maintenance:false},environment:"production"});
 if(!env.DB)return fail("Database not configured. Create a D1 database and bind it as DB.",503);
 const d=env.DB;
