@@ -1,63 +1,63 @@
-# Spaghetti Rec 2023 API
+# Spaghetti Rec 2023 Revival Backend
 
-A lightweight Cloudflare Worker API proxy for the Spaghetti Rec 2023 revival.
+This repository tracks the open-source **RecFlare server** as a Git submodule. RecFlare is a clean-room implementation of RecNet for compatible 2023 Rec Room clients.
 
-**Upstream server:** https://spaghrec2023.nico72113gamer.workers.dev/
+- Upstream server source: https://github.com/recflare/server
+- Upstream license: MIT (see the upstream `LICENSE`)
+- Target 2023 client build: `20230414`
+- This is an unofficial fan project and is not affiliated with Rec Room Inc.
 
-The proxy forwards requests to that fixed server, including the HTTP method, URL path, query string, request headers, and request body. It also adds permissive CORS headers so browser-based clients can call this API.
+## Get the complete server source
 
-## Deploy without using `wrangler deploy`
-
-### Option A — Cloudflare dashboard + GitHub (recommended)
-
-1. Open the [Cloudflare dashboard](https://dash.cloudflare.com/) and go to **Workers & Pages**.
-2. Choose **Create application** and select the GitHub option.
-3. Connect GitHub if prompted, then select `nico72113gamer-droid/spaghettirec2023apis`.
-4. Set the Worker name to **`spaghettirec2023-api`** (it must match `wrangler.toml`).
-5. Select **Save and Deploy**.
-6. Cloudflare will build and deploy the Worker. Future commits pushed to `main` will trigger automatic deployments.
-
-No local Wrangler installation or `wrangler deploy` command is needed. Cloudflare's Git integration handles deployments from the dashboard.
-
-### Option B — Paste into the dashboard
-
-1. In **Workers & Pages**, choose **Create application** → **Create Worker**.
-2. Name it `spaghettirec2023-api` and create/deploy the starter Worker.
-3. Open **Edit code**, replace the starter code with all the contents of `src/index.js`, and select **Deploy**.
-
-## API usage
-
-After deploying, your API base URL will look like:
-
-```text
-https://spaghettirec2023-api.<your-subdomain>.workers.dev
-```
-
-The proxy preserves the path and query string when forwarding to the upstream server.
-
-Examples (replace the base URL with your deployed Worker URL):
+Clone this repository with its submodule:
 
 ```bash
-# Forward a GET request
-curl "https://YOUR-API-URL.example.workers.dev/"
-
-# Forward a POST request with JSON data
-curl -X POST "https://YOUR-API-URL.example.workers.dev/" \
-  -H "Content-Type: application/json" \
-  -d '{"example":"data"}'
-
-# Forward a request to another upstream route
-curl "https://YOUR-API-URL.example.workers.dev/api/example?test=1"
+git clone --recurse-submodules https://github.com/nico72113gamer-droid/spaghettirec2023apis.git
 ```
 
-### Proxy status
+If you already cloned it without submodules:
 
-`GET /__proxy_status` returns a local status response and does not contact the upstream server.
+```bash
+git submodule update --init --recursive
+```
 
-## Important notes
+The complete server source will be in `recflare-server/`. The submodule tracks the upstream RecFlare server commit recorded in this repository. Read `recflare-server/README.md`, `recflare-server/SERVICES.md`, and `recflare-server/DEPLOYING.md` before deploying.
 
-- This is a **proxy**, not a replacement implementation of Rec Room's original 2023 backend. The upstream Worker must already implement the routes and data formats your game/client expects.
-- The upstream URL is fixed in `src/index.js`; callers cannot choose another destination.
-- Requests other than CORS preflight and `/__proxy_status` are forwarded to the upstream server. Upstream responses (including error status codes) are returned to the caller.
-- CORS is open (`*`) for ease of use by revival clients. This does not provide authentication or protect private game data. Add authentication/rate limiting before exposing sensitive endpoints publicly.
-- Do not send passwords, account secrets, or other private credentials until you have confirmed the upstream server's security and authentication behavior.
+## What the backend provides
+
+RecFlare is a multi-Worker backend, not a single API script. Its services cover authentication, accounts, game API, rooms, matchmaking, economy, chat, notifications, friends/social and supporting web/storage services. Each service is deployed independently and shares Cloudflare infrastructure.
+
+## Cloudflare deployment — important limitation
+
+**This cannot be deployed by uploading one file or by creating one Worker.** The upstream project currently documents a multi-service deployment that uses Node.js 24, pnpm, Bun, Wrangler, a Cloudflare zone/domain you control, and Cloudflare resources (D1, KV, R2, a Secrets Store, and Durable Objects). The 2023 multiplayer experience also needs a Photon Realtime and Photon Voice account or compatible self-hosted Photon service.
+
+You asked to deploy without personally running `wrangler deploy`. Cloudflare's dashboard can be used to connect GitHub and manage Workers, but it does not remove the upstream project's multi-worker infrastructure setup or automatically create its databases, namespaces, secrets, routing, and Photon services. The upstream deployment guide currently uses the Wrangler CLI for provisioning, migrations, and deploying all workers. Do not assume a single dashboard deployment will install the whole backend.
+
+Follow the upstream deployment guide exactly: https://github.com/recflare/server/blob/main/DEPLOYING.md
+
+### Your existing Worker URL
+
+You supplied:
+
+`https://spaghrec2023.nico72113gamer.workers.dev/`
+
+That is one Worker hostname. RecFlare advertises multiple service hostnames through its name-server service; the supplied URL alone cannot host every service or replace the required service routing. Keep it only if you intentionally configure it as one service or a front door after the full deployment is designed. Do not point all RecFlare service discovery entries at the same URL without configuring compatible path routing.
+
+## Cross-platform clients
+
+The backend targets the compatible 2023 client build `20230414`; clients must be patched/configured to use your own service discovery and multiplayer endpoints. PC and Quest client setup are separate projects/instructions. A mobile client is **not guaranteed** by the backend alone: its build must be compatible and must have a platform-specific endpoint patch. Do not promise PC/mobile/Quest cross-play until each client has been tested against the same backend and Photon configuration.
+
+## What is and is not included here
+
+- Included: a pinned link to the complete upstream server source and these project-specific deployment notes.
+- Not included: a deployed server, Cloudflare account resources, domain ownership, Photon credentials, modified game binaries, or a verified mobile client.
+- Never commit API keys, JWT signing secrets, passwords, or Cloudflare tokens to GitHub.
+
+## Next setup requirements
+
+1. A domain/zone in your Cloudflare account for service hostnames.
+2. Cloudflare D1, KV, R2, Secrets Store, and Worker resources as specified upstream.
+3. A shared JWT signing secret and required service secrets.
+4. Photon Realtime and Voice credentials or a compatible self-hosted Photon server for 2023 multiplayer.
+5. Compatible patched clients configured for your deployed name-server/service URLs.
+6. End-to-end tests from PC, Quest, and (if available) a compatible mobile build.
