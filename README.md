@@ -1,21 +1,26 @@
-# Spaghetti Rec API Lab
+# Spaghetti Rec API
 
-A clean-slate, independently written Rec Room-inspired API explorer and starter. RecFlare and its references are removed from this project.
+Cloudflare Pages Functions API with D1 persistence, plus an independent Rec.net-inspired community website.
 
-## Deploy with Cloudflare Pages
-1. Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git.
-2. Select this repository.
-3. Framework preset: None.
-4. Build command: leave blank.
-5. Build output directory: /.
-6. Save and deploy.
+## Deploy the API (Cloudflare Pages)
+1. Create a D1 database in Cloudflare Dashboard → Storage & databases → D1.
+2. Open the database Console and run the complete contents of `schema.sql`.
+3. In the Pages project settings, add a D1 database binding named **DB** and select that database.
+4. Deploy this repository as Cloudflare Pages. Framework: None; build command blank; output directory `/`.
+5. The API is available under `/api/v1/*`; the API Lab is the root `index.html`.
 
-Static website: `index.html`. API: Cloudflare Pages Function at `functions/api/[[path]].js`. No build step, package installation, database, secrets, or local Wrangler command is required for this starter.
+## Deploy the website
+Deploy `spaghettirec2023web` as a separate Cloudflare Pages project (framework None, blank build command, output directory `/`). It calls the API at its own origin by default. To use a separately hosted API, change the `API` constant in its `index.html` to the API origin plus `/api/v1`, and configure CORS for that origin in the API function.
 
-## Implemented
-- GET /api/v1/status
-- GET /api/v1/catalog
+## Implemented API
+- Status and catalog
+- Account registration/login/logout (passwords hashed with Web Crypto; bearer sessions)
+- Current account, public player search, profile updates
+- Room listing and authenticated room creation
+- Friend requests and accepted-friend listing (acceptance/admin flow is not yet exposed)
+- One active community poll with one vote per account and aggregate results
+- Challenge and store demo catalogs
+- Registered-player count
 
-Other listed routes are planned and return HTTP 501. They are documented, not functional yet. A complete backend still requires secure authentication, authorization, persistent storage, validation, rate limiting, tests, and real-time networking for multiplayer.
-
-These are independent proposed API designs, not a claim of compatibility with Rec Room's private APIs. Unofficial fan project; not affiliated with Rec Room Inc.
+## Limitations
+This is an early community backend, not Rec Room compatibility. Online-player count is currently 0 because presence/heartbeat tracking is not implemented. Store purchases, currency, challenge completion, clubs, events, room matchmaking, voice, and real-time multiplayer are not implemented. Add rate limiting, email/account recovery, stronger password hashing (PBKDF2/Argon2 via a suitable service), moderation, and production security review before public launch. Never use this for sensitive passwords.
