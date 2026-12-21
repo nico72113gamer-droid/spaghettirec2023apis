@@ -3,24 +3,41 @@
 Cloudflare Pages Functions API with D1 persistence, plus an independent Rec.net-inspired community website.
 
 ## Deploy the API (Cloudflare Pages)
-1. Create a D1 database in Cloudflare Dashboard → Storage & databases → D1.
-2. Open the database Console and run the complete contents of `schema.sql`.
-3. In the Pages project settings, add a D1 database binding named **DB** and select that database.
-4. Deploy this repository as Cloudflare Pages. Framework: None; build command blank; output directory `/`.
-5. The API is available under `/api/v1/*`; the API Lab is the root `index.html`.
+
+1. In the Cloudflare dashboard, create a **D1 database**.
+2. Open its Console and run the complete contents of `schema.sql`.
+3. In the Pages project settings, open **Settings → Functions → D1 database bindings** (wording may vary), add a binding named **DB**, and select the database.
+4. Deploy this repository as a **Cloudflare Pages** project. Use **None** as the framework preset, leave the build command blank, and set the build output directory to the repository root (the directory containing `index.html`).
+5. Do not remove the `functions/` directory. Cloudflare Pages automatically discovers the existing Functions routes; no Wrangler configuration or separate server process is required.
+6. After deployment, open the root URL for the API Lab and test `/api/v1/status`.
+
+The existing `functions/api/[[path]].js` route continues to serve the original `/api/v1/*` endpoints and the added `/api/*` compatibility endpoints. The separate `functions/connect/token.js` file is required because `/connect/token` is outside the `/api/` path. Keep both files in the deployment.
+
+## API endpoints
+
+### Existing community API (preserved)
+- `GET /api/v1/status`, `GET /api/v1/catalog`
+- `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`
+- `GET /api/v1/me`, `GET /api/v1/players`, `PATCH /api/v1/players`
+- `GET /api/v1/rooms`, `POST /api/v1/rooms`
+- `GET /api/v1/friends`, `POST /api/v1/friends/requests`
+- `GET /api/v1/poll`, `POST /api/v1/poll/vote`
+- `GET /api/v1/challenges`, `GET /api/v1/store`, `GET /api/v1/stats`
+
+### Added 2023 client compatibility routes
+- `GET /api/versioncheck/v4` (also accepts POST)
+- `GET /api/config/v2`
+- `POST /connect/token` (JSON or form-urlencoded credentials)
+- `GET /api/accounts/me` (Bearer token required)
+- `GET /api/avatar/v2` (Bearer token required)
+- `GET /api/equipment/v1/getUnlocked` (Bearer token required)
+
+These compatibility routes currently provide starter response schemas. They are not confirmed exact replicas of Rec Room's proprietary 2023 API contracts; client-specific payload fields or request formats may still need adjustment. Avatar and unlocked-equipment responses currently contain empty starter data. The token endpoint authenticates accounts created in this project's D1-backed account system.
 
 ## Deploy the website
-Deploy `spaghettirec2023web` as a separate Cloudflare Pages project (framework None, blank build command, output directory `/`). It calls the API at its own origin by default. To use a separately hosted API, change the `API` constant in its `index.html` to the API origin plus `/api/v1`, and configure CORS for that origin in the API function.
 
-## Implemented API
-- Status and catalog
-- Account registration/login/logout (passwords hashed with Web Crypto; bearer sessions)
-- Current account, public player search, profile updates
-- Room listing and authenticated room creation
-- Friend requests and accepted-friend listing (acceptance/admin flow is not yet exposed)
-- One active community poll with one vote per account and aggregate results
-- Challenge and store demo catalogs
-- Registered-player count
+Deploy `spaghettirec2023web` as a separate Cloudflare Pages project (framework None, blank build command, output directory set to the repository root). It calls the API at its own origin by default. To use a separately hosted API, change the `API` constant in its `index.html` to the API origin plus `/api/v1`, and configure CORS for that origin in the API function.
 
-## Limitations
-This is an early community backend, not Rec Room compatibility. Online-player count is currently 0 because presence/heartbeat tracking is not implemented. Store purchases, currency, challenge completion, clubs, events, room matchmaking, voice, and real-time multiplayer are not implemented. Add rate limiting, email/account recovery, stronger password hashing (PBKDF2/Argon2 via a suitable service), moderation, and production security review before public launch. Never use this for sensitive passwords.
+## Database and security notes
+
+The D1 schema is in `schema.sql`. Keep the database binding name exactly `DB`. Password handling in this starter project uses SHA-256 and is not suitable for sensitive or production passwords. Before public launch, add a purpose-built password KDF, rate limiting, account recovery, moderation, and a production security review. Junior status is currently a placeholder false value; do not rely on it for age or safety decisions. Online-player presence, real-time multiplayer, store purchases, and other full game services are not implemented.
