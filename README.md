@@ -15,49 +15,45 @@ Clone this repository with its submodule:
 git clone --recurse-submodules https://github.com/nico72113gamer-droid/spaghettirec2023apis.git
 ```
 
-If you already cloned it without submodules:
+The complete server source is in `recflare-server/`.
 
-```bash
-git submodule update --init --recursive
-```
+## Deploy from GitHub without running Wrangler yourself
 
-The complete server source will be in `recflare-server/`. The submodule tracks the upstream RecFlare server commit recorded in this repository. Read `recflare-server/README.md`, `recflare-server/SERVICES.md`, and `recflare-server/DEPLOYING.md` before deploying.
+A GitHub Actions workflow has been added at `.github/workflows/deploy-cloudflare.yml`. You do **not** need to install Wrangler or type `wrangler deploy` on your PC.
+
+1. In Cloudflare, create the resources listed in the upstream deployment guide: a D1 database named `recflare`, KV namespaces `RECFLARE_MATCH_PRESENCE` and `RECFLARE_PLAYER_SETTINGS`, a Workers Secrets Store, and R2 buckets `recflare-cdn` and `recflare-img`.
+2. Create a Cloudflare API token with permission to manage Workers, D1, KV, R2, and the required account resources. Copy your Cloudflare Account ID.
+3. In GitHub, open this repository → **Settings → Secrets and variables → Actions**.
+4. Add these **repository secrets**:
+   - `CLOUDFLARE_API_TOKEN` — your Cloudflare API token.
+   - `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare account ID.
+5. Add these **repository variables**:
+   - `RECFLARE_DOMAIN` — a domain/zone you control, such as `rec.example.com` (replace with your own).
+   - `RECFLARE_D1` — the D1 database ID.
+   - `RECFLARE_KV` — compact JSON containing both KV namespace IDs, e.g. `{"RECFLARE_MATCH_PRESENCE":"id1","RECFLARE_PLAYER_SETTINGS":"id2"}`.
+   - `RECFLARE_SECRETS_STORE` — the Workers Secrets Store ID.
+6. In the Cloudflare Secrets Store, create the secrets required by the upstream guide. At minimum, configure the shared `JWT_SECRET`, `META_APP_SECRET` (a placeholder is accepted if you do not use Meta sign-in), and `CLOUD_BUILD_KEY` (use `off` if you do not run a cloud-build host). Do not put secret values in GitHub variables or commit them to this repository.
+7. Open the GitHub **Actions** tab, choose **Deploy RecFlare to Cloudflare**, click **Run workflow**, and run it from `main`.
+
+The workflow checks out the RecFlare submodule, installs its dependencies, applies database migrations, and deploys all configured Workers. Deployment runs in GitHub's hosted environment. The upstream deployment scripts use Wrangler internally, but **you do not run Wrangler commands locally**.
+
+### Important prerequisites
+
+- This is a multi-Worker deployment. The workflow cannot create or guess your Cloudflare account, domain, resource IDs, or secret values.
+- Configure the Cloudflare resources and secrets before running the workflow. The upstream guide lists every required binding and secret: https://github.com/recflare/server/blob/main/DEPLOYING.md
+- Email sending, Turnstile, Meta sign-in, Photon Realtime/Voice/Chat, and Tachyon voice services have additional optional or feature-specific setup steps. Multiplayer/voice will not work until you configure compatible services and IDs.
+- Use a domain you control. The supplied `spaghrec2023.nico72113gamer.workers.dev` address is not a substitute for the full set of service hostnames and service discovery configured by RecFlare.
 
 ## What the backend provides
 
-RecFlare is a multi-Worker backend, not a single API script. Its services cover authentication, accounts, game API, rooms, matchmaking, economy, chat, notifications, friends/social and supporting web/storage services. Each service is deployed independently and shares Cloudflare infrastructure.
-
-## Cloudflare deployment — important limitation
-
-**This cannot be deployed by uploading one file or by creating one Worker.** The upstream project currently documents a multi-service deployment that uses Node.js 24, pnpm, Bun, Wrangler, a Cloudflare zone/domain you control, and Cloudflare resources (D1, KV, R2, a Secrets Store, and Durable Objects). The 2023 multiplayer experience also needs a Photon Realtime and Photon Voice account or compatible self-hosted Photon service.
-
-You asked to deploy without personally running `wrangler deploy`. Cloudflare's dashboard can be used to connect GitHub and manage Workers, but it does not remove the upstream project's multi-worker infrastructure setup or automatically create its databases, namespaces, secrets, routing, and Photon services. The upstream deployment guide currently uses the Wrangler CLI for provisioning, migrations, and deploying all workers. Do not assume a single dashboard deployment will install the whole backend.
-
-Follow the upstream deployment guide exactly: https://github.com/recflare/server/blob/main/DEPLOYING.md
-
-### Your existing Worker URL
-
-You supplied:
-
-`https://spaghrec2023.nico72113gamer.workers.dev/`
-
-That is one Worker hostname. RecFlare advertises multiple service hostnames through its name-server service; the supplied URL alone cannot host every service or replace the required service routing. Keep it only if you intentionally configure it as one service or a front door after the full deployment is designed. Do not point all RecFlare service discovery entries at the same URL without configuring compatible path routing.
+RecFlare implements a collection of backend services for compatible clients, including authentication, accounts, game API, rooms, matchmaking, economy, chat, notifications, social features and supporting web/storage services. Some Rec Room services remain stubs or unimplemented; see upstream `SERVICES.md` for the exact status.
 
 ## Cross-platform clients
 
-The backend targets the compatible 2023 client build `20230414`; clients must be patched/configured to use your own service discovery and multiplayer endpoints. PC and Quest client setup are separate projects/instructions. A mobile client is **not guaranteed** by the backend alone: its build must be compatible and must have a platform-specific endpoint patch. Do not promise PC/mobile/Quest cross-play until each client has been tested against the same backend and Photon configuration.
+The backend targets the compatible 2023 client build `20230414`. PC, Quest, and mobile clients must each be compatible and configured to use your revival's service discovery and multiplayer endpoints. Backend deployment alone does not patch the game clients or guarantee that every platform can connect.
 
-## What is and is not included here
+## Security
 
-- Included: a pinned link to the complete upstream server source and these project-specific deployment notes.
-- Not included: a deployed server, Cloudflare account resources, domain ownership, Photon credentials, modified game binaries, or a verified mobile client.
-- Never commit API keys, JWT signing secrets, passwords, or Cloudflare tokens to GitHub.
-
-## Next setup requirements
-
-1. A domain/zone in your Cloudflare account for service hostnames.
-2. Cloudflare D1, KV, R2, Secrets Store, and Worker resources as specified upstream.
-3. A shared JWT signing secret and required service secrets.
-4. Photon Realtime and Voice credentials or a compatible self-hosted Photon server for 2023 multiplayer.
-5. Compatible patched clients configured for your deployed name-server/service URLs.
-6. End-to-end tests from PC, Quest, and (if available) a compatible mobile build.
+- Never commit Cloudflare API tokens, JWT signing keys, passwords, or Photon credentials.
+- Keep the Cloudflare API token scoped to the account resources needed for deployment.
+- This is an unofficial fan revival. Use only client builds and assets you are authorized to use.
