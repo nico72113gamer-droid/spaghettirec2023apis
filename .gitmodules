@@ -1,3 +1,0 @@
-[submodule "recflare-server"]
-	path = recflare-server
-	url = https://github.com/recflare/server.git
