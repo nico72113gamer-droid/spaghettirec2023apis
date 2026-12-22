@@ -10,5 +10,5 @@ export async function onRequest({request,next,env}) {
 function serviceMap(origin,env) {
  const main=(env.MAIN_SERVER||"https://spaghrec2023.nico72113gamer.workers.dev").replace(/\/$/,"");
  const local=origin.replace(/\/$/,"");
- return {RecNetStatus:"",Auth:local+"/",API:local+"/api/",WWW:main+"/",Notifications:main+"/",Images:main+"/",CDN:main+"/",Commerce:main+"/",Matchmaking:main+"/",Storage:main+"/",Chat:main+"/",Leaderboard:main+"/",Accounts:local+"/api/",Link:main+"/",RoomComments:main+"/",Clubs:main+"/",Rooms:main+"/",PlatformNotifications:main+"/",Moderation:main+"/",DataCollection:main+"/",BugReporting:main+"/",Discovery:main+"/",PlayerSettings:main+"/",Studio:main+"/",GameLogs:main+"/",Strings:main+"/",Econ:main+"/",StringsCDN:main+"/"};
+ return {RecNetStatus:"",Auth:local+"/connect/",API:local+"/api/",WWW:main+"/",Notifications:main+"/",Images:main+"/",CDN:main+"/",Commerce:main+"/",Matchmaking:main+"/",Storage:main+"/",Chat:main+"/",Leaderboard:main+"/",Accounts:local+"/api/accounts/",Link:main+"/",RoomComments:main+"/",Clubs:main+"/",Rooms:main+"/",PlatformNotifications:main+"/",Moderation:main+"/",DataCollection:main+"/",BugReporting:main+"/",Discovery:main+"/",PlayerSettings:main+"/",Studio:main+"/",GameLogs:main+"/",Strings:main+"/",Econ:main+"/",StringsCDN:main+"/"};
 }
