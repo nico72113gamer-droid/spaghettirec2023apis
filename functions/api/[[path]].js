@@ -20,7 +20,7 @@ async function handle(req,env){
  if(p==="/api/config/v2"&&m==="GET"){const base=new URL(req.url).origin;return json({environment:"production",apiBaseUrl:base+"/api/",authBaseUrl:base+"/connect/",mainServer:env.MAIN_SERVER||MAIN,features:{accounts:true,guestDeviceConnect:true,avatars:true,equipment:true,rooms:true,friends:true},maintenance:false})}
  if(!d)return fail("D1 database is not configured. Bind a database as DB and execute schema.sql.",503);
  if(p==="/api/v1/device/connect"&&m==="POST"){
-  const b=await body(req);const device=String(b?.deviceId||b?.device_id||"").trim();
+  const b=await body(req);const device=String(b?.deviceId||b?.device_id||b?.deviceIdentifier||b?.deviceUniqueIdentifier||b?.installId||req.headers.get("x-device-id")||req.headers.get("x-install-id")||"").trim();
   if(device.length<8||device.length>200)return fail("A deviceId between 8 and 200 characters is required.");
   const dh=await digest("spaghetti-rec-device:"+device);
   let player=await d.prepare("SELECT p.id,p.username,p.display_name,p.bio,p.is_guest,p.created_at FROM device_connections dc JOIN players p ON p.id=dc.player_id WHERE dc.device_hash=?").bind(dh).first();
