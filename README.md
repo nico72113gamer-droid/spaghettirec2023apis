@@ -1,47 +1,47 @@
-# Spaghetti Rec API
+# Spaghetti Rec 2023 API
 
-Cloudflare Pages Functions API with D1 persistence, plus an independent Rec.net-inspired community website.
+A Cloudflare Pages Functions + D1 implementation and API Explorer for the Spaghetti Rec 2023 community server. This is an independent compatibility implementation; it is not an official Rec Room service and does not contain proprietary server code.
 
-## Deploy the API (Cloudflare Pages)
+## Deploy on Cloudflare Pages (no Wrangler)
 
-1. In the Cloudflare dashboard, create a **D1 database**.
-2. Open its Console and run the complete contents of `schema.sql`.
-3. In the Pages project settings, open **Settings → Functions → D1 database bindings** (wording may vary), add a binding named **DB**, and select the database.
-4. Deploy this repository as a **Cloudflare Pages** project. Use **None** as the framework preset, leave the build command blank, and set the build output directory to the repository root (the directory containing `index.html`).
-5. Do not remove the `functions/` directory. Cloudflare Pages automatically discovers the existing Functions routes; no Wrangler configuration or separate server process is required.
-6. After deployment, open the root URL for the API Lab and test `/api/v1/status`.
+1. In Cloudflare Dashboard, choose **Workers & Pages → Create → Pages → Connect to Git** and select this repository.
+2. Choose **None** for framework preset, leave the build command empty, and set **Build output directory** to `/` (repository root).
+3. Create a D1 database. In Pages → Settings → Functions → D1 database bindings, bind it with the variable name **DB**.
+4. In the D1 console, execute the complete `schema.sql` file.
+5. Add the environment variable `MAIN_SERVER` with value `https://spaghrec2023.nico72113gamer.workers.dev` (the code has this default if omitted).
+6. Save and deploy. No Wrangler CLI or wrangler.toml is required.
 
-The existing `functions/api/[[path]].js` route continues to serve the original `/api/v1/*` endpoints and the added `/api/*` compatibility endpoints. The separate `functions/connect/token.js` file is required because `/connect/token` is outside the `/api/` path. Keep both files in the deployment.
+The API Explorer is served at the Pages project root. The Functions are deployed automatically by Pages.
 
-## RecNet name server
+## Main server
 
-The Cloudflare Pages Functions routes `functions/2/index.js` and `functions/index.js` implement service discovery at `GET /2/` (and `/2`) and at the root for non-HTML requests. Normal browser navigation to `/` still serves the API Lab website. The JSON service map points the main API and Accounts services to this deployment's `/api/` path and Auth to the deployment root. Configure the BepInEx RecNet NameServer Host to the deployed Pages origin. This is a starter service map; services not implemented by this project are not made functional just by being listed.
+Configured main server: https://spaghrec2023.nico72113gamer.workers.dev/
 
-## API endpoints
+The Pages app provides API routes on its own Pages origin. Service discovery advertises the configured main server as the upstream/main host and reports the Pages API origin for this implementation. If you want clients to send every API request to the main Worker, that Worker must proxy those paths to this Pages project; setting MAIN_SERVER alone does not install code into or modify the separately deployed Worker.
 
-### Existing community API (preserved)
+## Automatically approved connections
+
+- `POST /api/v1/device/connect` creates a guest account and bearer session for a new device, or reuses its existing device account.
+- `POST /api/v1/auth/register` and `POST /api/v1/auth/login` create/sign in regular accounts.
+- Guest device connection is automatically accepted; it does not bypass credentials for an existing regular account.
+- Device IDs are pseudonymous client-provided identifiers. Do not use them as proof of a real-world identity.
+
+## Routes
+
+The interactive API Explorer lists the implemented routes and lets you send requests. Key routes:
 - `GET /api/v1/status`, `GET /api/v1/catalog`
+- `POST /api/v1/device/connect`
 - `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`
-- `GET /api/v1/me`, `GET /api/v1/players`, `PATCH /api/v1/players`
-- `GET /api/v1/rooms`, `POST /api/v1/rooms`
+- `GET /api/v1/me`, `GET/PATCH /api/v1/players`
+- `GET/POST /api/v1/rooms`
 - `GET /api/v1/friends`, `POST /api/v1/friends/requests`
 - `GET /api/v1/poll`, `POST /api/v1/poll/vote`
 - `GET /api/v1/challenges`, `GET /api/v1/store`, `GET /api/v1/stats`
+- `GET /api/versioncheck/v4`, `GET /api/config/v2`
+- `POST /connect/token`, `GET /api/accounts/me`, `GET /api/avatar/v2`, `GET /api/equipment/v1/getUnlocked`
 
-### Added 2023 client compatibility routes
-- `GET /api/versioncheck/v4` (also accepts POST)
-- `GET /api/config/v2`
-- `POST /connect/token` (JSON or form-urlencoded credentials)
-- `GET /api/accounts/me` (Bearer token required)
-- `GET /api/avatar/v2` (Bearer token required)
-- `GET /api/equipment/v1/getUnlocked` (Bearer token required)
+The Rec Room compatibility endpoints are best-effort starter contracts, not a verified byte-for-byte reproduction of every historical proprietary API. Client versions may require additional payload fields or service paths. The website marks the implemented routes.
 
-These compatibility routes currently provide starter response schemas. They are not confirmed exact replicas of Rec Room's proprietary 2023 API contracts; client-specific payload fields or request formats may still need adjustment. Avatar and unlocked-equipment responses currently contain empty starter data. The token endpoint authenticates accounts created in this project's D1-backed account system.
+## D1 and security
 
-## Deploy the website
-
-Deploy `spaghettirec2023web` as a separate Cloudflare Pages project (framework None, blank build command, output directory set to the repository root). It calls the API at its own origin by default. To use a separately hosted API, change the `API` constant in its `index.html` to the API origin plus `/api/v1`, and configure CORS for that origin in the API function.
-
-## Database and security notes
-
-The D1 schema is in `schema.sql`. Keep the database binding name exactly `DB`. Password handling in this starter project uses SHA-256 and is not suitable for sensitive or production passwords. Before public launch, add a purpose-built password KDF, rate limiting, account recovery, moderation, and a production security review. Junior status is currently a placeholder false value; do not rely on it for age or safety decisions. Online-player presence, real-time multiplayer, store purchases, and other full game services are not implemented.
+Run `schema.sql` once. Passwords use PBKDF2-SHA-256 with per-account salts; session tokens are stored as SHA-256 hashes. For public deployment, configure Cloudflare rate limiting/WAF, review moderation and privacy requirements, and add account recovery and operational monitoring. The guest device route is deliberately rate-limited by a basic D1 timestamp check, but an edge rate-limit rule is still recommended. No real-time multiplayer, voice, matchmaking, purchases, or official Rec Room services are claimed.
