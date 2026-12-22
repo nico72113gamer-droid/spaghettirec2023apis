@@ -11,7 +11,7 @@ A Cloudflare Pages Functions + D1 implementation and API Explorer for the Spaghe
 5. Add the environment variable `MAIN_SERVER` with value `https://spaghrec2023.nico72113gamer.workers.dev` (the code has this default if omitted).
 6. Save and deploy. No Wrangler CLI or wrangler.toml is required.
 
-The API Explorer is served at the Pages project root. The Functions are deployed automatically by Pages.
+The API Explorer is served at the Pages project root. The Functions are deployed automatically by Pages. The OAuth token route is an explicit Pages Function at `/connect/token` (it is outside the `/api/*` catch-all), and the service-discovery document advertises the correct `/connect/` and `/api/accounts/` paths. No `wrangler deploy` command is used or required.
 
 ## Main server
 
@@ -38,7 +38,7 @@ The interactive API Explorer lists the implemented routes and lets you send requ
 - `GET /api/v1/poll`, `POST /api/v1/poll/vote`
 - `GET /api/v1/challenges`, `GET /api/v1/store`, `GET /api/v1/stats`
 - `GET /api/versioncheck/v4`, `GET /api/config/v2`
-- `POST /connect/token`, `GET /api/accounts/me`, `GET /api/avatar/v2`, `GET /api/equipment/v1/getUnlocked`
+- `POST /connect/token` (explicitly routed Pages Function), `GET /api/accounts/me`, `GET /api/avatar/v2`, `GET /api/equipment/v1/getUnlocked`
 
 The Rec Room compatibility endpoints are best-effort starter contracts, not a verified byte-for-byte reproduction of every historical proprietary API. Client versions may require additional payload fields or service paths. The website marks the implemented routes.
 
